@@ -1,0 +1,727 @@
+```html
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>بازی آموزشی ضرب - پایه سوم</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    font-family: Tahoma, 'Segoe UI', sans-serif;
+    user-select: none;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+  }
+
+  .app {
+    width: 100vw;
+    height: 100vh;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* ستاره‌های پس‌زمینه */
+  .stars {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .star {
+    position: absolute;
+    color: #fff;
+    opacity: 0.6;
+    animation: twinkle 3s infinite ease-in-out;
+  }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.3; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.3); }
+  }
+
+  /* صفحات */
+  .screen {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    z-index: 1;
+    transition: opacity 0.4s, transform 0.4s;
+  }
+
+  .screen.hidden {
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(0.95);
+  }
+
+  /* صفحه شروع */
+  .start-screen .title {
+    font-size: clamp(28px, 7vw, 56px);
+    color: #fff;
+    text-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    margin-bottom: 8px;
+    animation: bounce 2s infinite;
+    text-align: center;
+  }
+
+  .start-screen .subtitle {
+    font-size: clamp(14px, 3.5vw, 22px);
+    color: #fff;
+    margin-bottom: 20px;
+    text-align: center;
+    opacity: 0.95;
+  }
+
+  .mascot {
+    font-size: clamp(60px, 18vw, 120px);
+    margin: 10px 0;
+    animation: float 3s infinite ease-in-out;
+    filter: drop-shadow(0 8px 20px rgba(0,0,0,0.3));
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(-5deg); }
+    50% { transform: translateY(-15px) rotate(5deg); }
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  .teacher {
+    background: rgba(255,255,255,0.2);
+    backdrop-filter: blur(10px);
+    padding: 8px 20px;
+    border-radius: 30px;
+    color: #fff;
+    font-size: clamp(12px, 3vw, 16px);
+    margin-bottom: 20px;
+    border: 2px solid rgba(255,255,255,0.3);
+  }
+
+  .btn {
+    padding: 14px 36px;
+    font-size: clamp(16px, 4vw, 22px);
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+    font-family: inherit;
+  }
+
+  .btn:active {
+    transform: scale(0.95);
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #ff6b6b, #feca57);
+    color: #fff;
+    margin: 8px;
+  }
+
+  .btn-secondary {
+    background: rgba(255,255,255,0.25);
+    color: #fff;
+    backdrop-filter: blur(10px);
+    border: 2px solid rgba(255,255,255,0.4);
+    padding: 10px 24px;
+    font-size: clamp(14px, 3.5vw, 18px);
+    margin: 6px;
+  }
+
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  /* صفحه بازی */
+  .game-screen {
+    justify-content: space-between;
+    padding: 10px;
+  }
+
+  .top-bar {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255,255,255,0.2);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 8px 12px;
+    color: #fff;
+    font-size: clamp(12px, 3vw, 16px);
+    border: 2px solid rgba(255,255,255,0.3);
+  }
+
+  .stat {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: bold;
+  }
+
+  .stat-icon {
+    font-size: clamp(14px, 3.5vw, 20px);
+  }
+
+  .question-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    gap: 12px;
+  }
+
+  .question-card {
+    background: rgba(255,255,255,0.95);
+    border-radius: 30px;
+    padding: 16px 24px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    text-align: center;
+    min-width: 200px;
+    max-width: 90%;
+  }
+
+  .question-text {
+    font-size: clamp(32px, 9vw, 64px);
+    font-weight: bold;
+    color: #5f27cd;
+    direction: ltr;
+    letter-spacing: 4px;
+  }
+
+  .question-label {
+    font-size: clamp(12px, 3vw, 16px);
+    color: #888;
+    margin-bottom: 6px;
+  }
+
+  .progress-bar {
+    width: 100%;
+    max-width: 400px;
+    height: 10px;
+    background: rgba(255,255,255,0.3);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #feca57, #ff6b6b);
+    transition: width 0.3s;
+    border-radius: 10px;
+  }
+
+  .options {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    width: 100%;
+    max-width: 500px;
+  }
+
+  .option {
+    background: linear-gradient(135deg, #fff, #f0f0f0);
+    border: 3px solid rgba(255,255,255,0.5);
+    border-radius: 20px;
+    padding: 14px;
+    font-size: clamp(20px, 6vw, 32px);
+    font-weight: bold;
+    color: #2c3e50;
+    cursor: pointer;
+    transition: transform 0.2s, background 0.3s;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+    font-family: inherit;
+  }
+
+  .option:active {
+    transform: scale(0.95);
+  }
+
+  .option.correct {
+    background: linear-gradient(135deg, #00b894, #55efc4);
+    color: #fff;
+    animation: correctPulse 0.6s;
+  }
+
+  .option.wrong {
+    background: linear-gradient(135deg, #e74c3c, #fd79a8);
+    color: #fff;
+    animation: shake 0.5s;
+  }
+
+  .option.show-correct {
+    background: linear-gradient(135deg, #00b894, #55efc4);
+    color: #fff;
+  }
+
+  @keyframes correctPulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-8px); }
+    75% { transform: translateX(8px); }
+  }
+
+  /* بازخورد */
+  .feedback {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    font-size: clamp(60px, 20vw, 120px);
+    z-index: 10;
+    pointer-events: none;
+    transition: transform 0.3s;
+  }
+
+  .feedback.show {
+    transform: translate(-50%, -50%) scale(1);
+    animation: feedbackPop 0.8s;
+  }
+
+  @keyframes feedbackPop {
+    0% { transform: translate(-50%, -50%) scale(0) rotate(0deg); }
+    50% { transform: translate(-50%, -50%) scale(1.3) rotate(180deg); }
+    100% { transform: translate(-50%, -50%) scale(1) rotate(360deg); }
+  }
+
+  /* صفحه پایان */
+  .end-screen .result-card {
+    background: rgba(255,255,255,0.95);
+    border-radius: 30px;
+    padding: 20px 24px;
+    text-align: center;
+    box-shadow: 0 15px 50px rgba(0,0,0,0.3);
+    max-width: 90%;
+    width: 360px;
+  }
+
+  .result-emoji {
+    font-size: clamp(50px, 15vw, 90px);
+    margin-bottom: 8px;
+    animation: float 2s infinite ease-in-out;
+  }
+
+  .result-title {
+    font-size: clamp(22px, 6vw, 34px);
+    color: #5f27cd;
+    margin-bottom: 12px;
+    font-weight: bold;
+  }
+
+  .result-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin: 12px 0;
+  }
+
+  .result-stat {
+    background: linear-gradient(135deg, #a29bfe, #6c5ce7);
+    color: #fff;
+    padding: 10px;
+    border-radius: 15px;
+    font-size: clamp(12px, 3vw, 15px);
+  }
+
+  .result-stat .num {
+    font-size: clamp(20px, 5vw, 28px);
+    font-weight: bold;
+    display: block;
+    margin-top: 4px;
+  }
+
+  /* مدال راهنما */
+  .modal {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+    padding: 20px;
+  }
+
+  .modal.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .modal-content {
+    background: #fff;
+    border-radius: 25px;
+    padding: 20px;
+    max-width: 400px;
+    width: 100%;
+    max-height: 80vh;
+    overflow-y: auto;
+    color: #2c3e50;
+  }
+
+  .modal-title {
+    font-size: clamp(18px, 5vw, 24px);
+    color: #5f27cd;
+    margin-bottom: 12px;
+    text-align: center;
+  }
+
+  .modal-text {
+    font-size: clamp(13px, 3.5vw, 16px);
+    line-height: 1.8;
+    margin-bottom: 8px;
+  }
+
+  .modal-text li {
+    list-style: none;
+    padding: 4px 0;
+  }
+
+  .modal-text li::before {
+    content: "✨ ";
+  }
+
+  .close-btn {
+    width: 100%;
+    margin-top: 10px;
+  }
+
+  /* افکت ذرات */
+  .particle {
+    position: absolute;
+    pointer-events: none;
+    font-size: 24px;
+    z-index: 5;
+    animation: particleFly 1s forwards;
+  }
+
+  @keyframes particleFly {
+    0% { opacity: 1; transform: translate(0,0) scale(1); }
+    100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(0); }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="stars" id="stars"></div>
+
+  <!-- صفحه شروع -->
+  <div class="screen start-screen" id="startScreen">
+    <div class="title">🌟 بازی ضرب 🌟</div>
+    <div class="subtitle">ریاضی پایه سوم دبستان</div>
+    <div class="mascot">🦉</div>
+    <div class="teacher">طراحی و اجرا: آموزگار خانم صدرالدینی</div>
+    <button class="btn btn-primary" onclick="startGame()">🚀 شروع بازی</button>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="showHelp()">📖 راهنما</button>
+    </div>
+  </div>
+
+  <!-- صفحه بازی -->
+  <div class="screen game-screen hidden" id="gameScreen">
+    <div class="top-bar">
+      <div class="stat"><span class="stat-icon">⭐</span><span id="score">0</span></div>
+      <div class="stat"><span class="stat-icon">✅</span><span id="correct">0</span></div>
+      <div class="stat"><span class="stat-icon">❌</span><span id="wrong">0</span></div>
+      <div class="stat"><span class="stat-icon">⏱️</span><span id="timer">0</span></div>
+    </div>
+
+    <div class="question-area">
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+      </div>
+      <div class="question-card">
+        <div class="question-label">حاصل ضرب چند می‌شود؟</div>
+        <div class="question-text" id="questionText">۵ × ۷</div>
+      </div>
+      <div class="options" id="options"></div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="showHelp()">📖 راهنما</button>
+      <button class="btn btn-secondary" onclick="restartGame()">🔄 بازی دوباره</button>
+    </div>
+
+    <div class="feedback" id="feedback"></div>
+  </div>
+
+  <!-- صفحه پایان -->
+  <div class="screen end-screen hidden" id="endScreen">
+    <div class="result-card">
+      <div class="result-emoji" id="resultEmoji">🏆</div>
+      <div class="result-title" id="resultTitle">آفرین!</div>
+      <div class="result-stats">
+        <div class="result-stat">امتیاز شما<span class="num" id="finalScore">0</span></div>
+        <div class="result-stat">پاسخ صحیح<span class="num" id="finalCorrect">0</span></div>
+        <div class="result-stat">پاسخ نادرست<span class="num" id="finalWrong">0</span></div>
+        <div class="result-stat">زمان بازی<span class="num" id="finalTime">0</span></div>
+      </div>
+      <button class="btn btn-primary" onclick="restartGame()">🎮 بازی دوباره</button>
+      <button class="btn btn-secondary close-btn" onclick="goHome()">🏠 صفحه اصلی</button>
+    </div>
+  </div>
+
+  <!-- مدال راهنما -->
+  <div class="modal" id="helpModal">
+    <div class="modal-content">
+      <div class="modal-title">📖 راهنمای بازی</div>
+      <ul class="modal-text">
+        <li>در هر سؤال یک عبارت ضرب نمایش داده می‌شود.</li>
+        <li>از بین چهار گزینه، پاسخ درست را انتخاب کن.</li>
+        <li>هر پاسخ درست ۱۰ امتیاز دارد.</li>
+        <li>بازی شامل ۱۰ سؤال است.</li>
+        <li>سعی کن سریع و دقیق پاسخ دهی!</li>
+        <li>در پایان، نتیجه کامل بازی را می‌بینی.</li>
+      </ul>
+      <button class="btn btn-primary close-btn" onclick="hideHelp()">فهمیدم 👍</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ساخت ستاره‌های پس‌زمینه
+  const starsContainer = document.getElementById('stars');
+  for (let i = 0; i < 30; i++) {
+    const star = document.createElement('div');
+    star.className = 'star';
+    star.textContent = ['✦','✧','⋆','✶'][Math.floor(Math.random()*4)];
+    star.style.left = Math.random() * 100 + '%';
+    star.style.top = Math.random() * 100 + '%';
+    star.style.fontSize = (Math.random() * 16 + 8) + 'px';
+    star.style.animationDelay = Math.random() * 3 + 's';
+    starsContainer.appendChild(star);
+  }
+
+  // تبدیل اعداد به فارسی
+  const persianDigits = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+  const toPersian = (n) => String(n).replace(/\d/g, d => persianDigits[d]);
+
+  // متغیرهای بازی
+  let score = 0;
+  let correctCount = 0;
+  let wrongCount = 0;
+  let currentQuestion = 0;
+  const totalQuestions = 10;
+  let currentAnswer = 0;
+  let timer = 0;
+  let timerInterval = null;
+  let locked = false;
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+    document.getElementById(id).classList.remove('hidden');
+  }
+
+  function startGame() {
+    score = 0;
+    correctCount = 0;
+    wrongCount = 0;
+    currentQuestion = 0;
+    timer = 0;
+    updateStats();
+    showScreen('gameScreen');
+    startTimer();
+    nextQuestion();
+  }
+
+  function startTimer() {
+    clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+      timer++;
+      document.getElementById('timer').textContent = toPersian(timer);
+    }, 1000);
+  }
+
+  function updateStats() {
+    document.getElementById('score').textContent = toPersian(score);
+    document.getElementById('correct').textContent = toPersian(correctCount);
+    document.getElementById('wrong').textContent = toPersian(wrongCount);
+    document.getElementById('progressFill').style.width = ((currentQuestion) / totalQuestions * 100) + '%';
+  }
+
+  function generateQuestion() {
+    const a = Math.floor(Math.random() * 9) + 2; // 2 to 10
+    const b = Math.floor(Math.random() * 9) + 2; // 2 to 10
+    const answer = a * b;
+    return { a, b, answer };
+  }
+
+  function generateOptions(correct) {
+    const options = new Set([correct]);
+    while (options.size < 4) {
+      let fake;
+      const r = Math.random();
+      if (r < 0.5) {
+        fake = correct + Math.floor(Math.random() * 10) - 5;
+      } else {
+        fake = correct + (Math.random() < 0.5 ? 1 : -1) * (Math.floor(Math.random() * 5) + 1);
+      }
+      if (fake > 0 && fake !== correct) options.add(fake);
+    }
+    return shuffle([...options]);
+  }
+
+  function shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function nextQuestion() {
+    if (currentQuestion >= totalQuestions) {
+      endGame();
+      return;
+    }
+    locked = false;
+    const q = generateQuestion();
+    currentAnswer = q.answer;
+    document.getElementById('questionText').textContent = `${toPersian(q.a)} × ${toPersian(q.b)}`;
+    
+    const options = generateOptions(q.answer);
+    const optionsContainer = document.getElementById('options');
+    optionsContainer.innerHTML = '';
+    options.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'option';
+      btn.textContent = toPersian(opt);
+      btn.onclick = () => selectAnswer(btn, opt);
+      optionsContainer.appendChild(btn);
+    });
+  }
+
+  function selectAnswer(btn, value) {
+    if (locked) return;
+    locked = true;
+    currentQuestion++;
+
+    if (value === currentAnswer) {
+      btn.classList.add('correct');
+      score += 10;
+      correctCount++;
+      showFeedback('✅');
+      createParticles(btn, '⭐');
+    } else {
+      btn.classList.add('wrong');
+      wrongCount++;
+      showFeedback('❌');
+      // نمایش جواب درست
+      document.querySelectorAll('.option').forEach(o => {
+        if (parseInt(o.textContent.replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))) === currentAnswer) {
+          o.classList.add('show-correct');
+        }
+      });
+    }
+
+    updateStats();
+    setTimeout(nextQuestion, 1200);
+  }
+
+  function showFeedback(emoji) {
+    const fb = document.getElementById('feedback');
+    fb.textContent = emoji;
+    fb.classList.remove('show');
+    void fb.offsetWidth;
+    fb.classList.add('show');
+    setTimeout(() => fb.classList.remove('show'), 800);
+  }
+
+  function createParticles(btn, emoji) {
+    const rect = btn.getBoundingClientRect();
+    const gameRect = document.getElementById('gameScreen').getBoundingClientRect();
+    for (let i = 0; i < 8; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.textContent = ['⭐','✨','🌟','💫'][Math.floor(Math.random()*4)];
+      p.style.left = (rect.left - gameRect.left + rect.width/2) + 'px';
+      p.style.top = (rect.top - gameRect.top + rect.height/2) + 'px';
+      const angle = (Math.PI * 2 * i) / 8;
+      const dist = 60 + Math.random() * 40;
+      p.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+      p.style.setProperty('--ty', Math.sin(angle) * dist + 'px');
+      document.getElementById('gameScreen').appendChild(p);
+      setTimeout(() => p.remove(), 1000);
+    }
+  }
+
+  function endGame() {
+    clearInterval(timerInterval);
+    showScreen('endScreen');
+    document.getElementById('finalScore').textContent = toPersian(score);
+    document.getElementById('finalCorrect').textContent = toPersian(correctCount);
+    document.getElementById('finalWrong').textContent = toPersian(wrongCount);
+    document.getElementById('finalTime').textContent = toPersian(timer) + ' ثانیه';
+
+    let emoji, title;
+    const percent = correctCount / totalQuestions;
+    if (percent === 1) {
+      emoji = '🏆'; title = 'عالی! تو قهرمانی!';
+    } else if (percent >= 0.8) {
+      emoji = '🌟'; title = 'آفرین! خیلی خوب بود!';
+    } else if (percent >= 0.5) {
+      emoji = '😊'; title = 'خوب بود! ادامه بده!';
+    } else {
+      emoji = '💪'; title = 'تلاش کن، موفق می‌شی!';
+    }
+    document.getElementById('resultEmoji').textContent = emoji;
+    document.getElementById('resultTitle').textContent = title;
+  }
+
+  function restartGame() {
+    startGame();
+  }
+
+  function goHome() {
+    clearInterval(timerInterval);
+    showScreen('startScreen');
+  }
+
+  function showHelp() {
+    document.getElementById('helpModal').classList.add('show');
+  }
+
+  function hideHelp() {
+    document.getElementById('helpModal').classList.remove('show');
+  }
+
+  // بستن مدال با کلیک روی پس‌زمینه
+  document.getElementById('helpModal').addEventListener('click', (e) => {
+    if (e.target.id === 'helpModal') hideHelp();
+  });
+</script>
+</body>
+</html>
+```
